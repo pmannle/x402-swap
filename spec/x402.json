@@ -2,17 +2,17 @@
   "x402Version": 2,
   "service": "x402 Swap",
   "tagline": "Free quotes. One cent to build. 10 bps included when you swap.",
-  "mcp": "https://x402swap.com/mcp",
-  "openapi": "https://x402swap.com/openapi.json",
+  "mcp": "https://x402swaps.com/mcp",
+  "openapi": "https://x402swaps.com/openapi.json",
   "resources": {
     "quote": {
       "method": "POST",
-      "url": "https://x402swap.com/v1/quotes",
+      "url": "https://x402swaps.com/v1/quotes",
       "price": "$0.00"
     },
     "build": {
       "method": "POST",
-      "url": "https://x402swap.com/v1/swaps/build",
+      "url": "https://x402swaps.com/v1/swaps/build",
       "scheme": "exact",
       "price": "$0.01",
       "asset": "USDC",
@@ -20,12 +20,12 @@
         "eip155:8453",
         "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"
       ],
-      "prerequisite": "https://x402swap.com/v1/quotes",
+      "prerequisite": "https://x402swaps.com/v1/quotes",
       "includedServiceFeeBps": 10
     },
     "track": {
       "method": "POST",
-      "url": "https://x402swap.com/v1/swaps/track",
+      "url": "https://x402swaps.com/v1/swaps/track",
       "price": "$0.00"
     }
   }

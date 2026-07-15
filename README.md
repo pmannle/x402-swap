@@ -2,7 +2,7 @@
 
 **Free quotes. One cent to build. 10 bps included when you swap.**
 
-[x402swap.com](https://x402swap.com) gives agents free cross-chain swap quotes, charges `$0.01 USDC` only after successfully constructing an unsigned transaction, and provides free tracking for 30 days. Quote output is net of an included 10 bps service fee and separately itemizes provider and network fees.
+[x402swaps.com](https://x402swaps.com) gives agents free cross-chain swap quotes, charges `$0.01 USDC` only after successfully constructing an unsigned transaction, and provides free tracking for 30 days. Quote output is net of an included 10 bps service fee and separately itemizes provider and network fees.
 
 > [!WARNING]
 > The service is pre-launch and has not undergone an independent security audit. Generated transactions can move real assets when signed. Review every transaction and begin with isolated, low-value wallets.
@@ -31,12 +31,12 @@ The hosted Worker source, storage schema, payment implementation, provider confi
 
 ## Interfaces
 
-- REST: `https://x402swap.com/v1`
-- MCP Streamable HTTP: `https://x402swap.com/mcp`
-- OpenAPI: `https://x402swap.com/openapi.json`
-- Agent summary: `https://x402swap.com/llms.txt`
-- x402 discovery: `https://x402swap.com/.well-known/x402`
-- Supported assets: `https://x402swap.com/v1/assets`
+- REST: `https://x402swaps.com/v1`
+- MCP Streamable HTTP: `https://x402swaps.com/mcp`
+- OpenAPI: `https://x402swaps.com/openapi.json`
+- Agent summary: `https://x402swaps.com/llms.txt`
+- x402 discovery: `https://x402swaps.com/.well-known/x402`
+- Supported assets: `https://x402swaps.com/v1/assets`
 
 ## Trust invariants
 
@@ -52,7 +52,7 @@ Provider fees, slippage, network gas, signing, broadcast, execution, and refunds
 
 ## Contract verification
 
-Agents should prefer the live discovery documents at `x402swap.com`; repository copies provide a reviewable contract and change history. A material pricing or schema change must update REST, MCP, OpenAPI, x402 discovery, marketplace disclosures, and this repository together.
+Agents should prefer the live discovery documents at `x402swaps.com`; repository copies provide a reviewable contract and change history. A material pricing or schema change must update REST, MCP, OpenAPI, x402 discovery, marketplace disclosures, and this repository together.
 
 Security reports should follow [SECURITY.md](SECURITY.md). Documentation and contract corrections are welcome under [CONTRIBUTING.md](CONTRIBUTING.md).
 

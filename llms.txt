@@ -6,17 +6,17 @@ x402 Swap returns executable unsigned cross-chain swap transactions. Quotes and 
 
 ## Agent workflow
 
-1. POST https://x402swap.com/v1/quotes for free, or call free MCP tool get_swap_quote.
+1. POST https://x402swaps.com/v1/quotes for free, or call free MCP tool get_swap_quote.
 2. Select an opaque routeHandle from the all-in quote.
-3. POST https://x402swap.com/v1/swaps/build with Idempotency-Key, sourceAddress, destinationAddress, and routeHandle, or call build_swap_transaction. This step costs $0.01 only when construction succeeds.
+3. POST https://x402swaps.com/v1/swaps/build with Idempotency-Key, sourceAddress, destinationAddress, and routeHandle, or call build_swap_transaction. This step costs $0.01 only when construction succeeds.
 4. Review, sign, and broadcast the returned transaction outside this service.
-5. POST https://x402swap.com/v1/swaps/track with the returned trackingToken and first transaction hash or supported deposit address.
+5. POST https://x402swaps.com/v1/swaps/track with the returned trackingToken and first transaction hash or supported deposit address.
 
 ## Interfaces
 
-- OpenAPI: https://x402swap.com/openapi.json
-- MCP Streamable HTTP: https://x402swap.com/mcp
-- x402 discovery: https://x402swap.com/.well-known/x402
-- Supported assets: https://x402swap.com/v1/assets
+- OpenAPI: https://x402swaps.com/openapi.json
+- MCP Streamable HTTP: https://x402swaps.com/mcp
+- x402 discovery: https://x402swaps.com/.well-known/x402
+- Supported assets: https://x402swaps.com/v1/assets
 
 The fixed fee purchases successful transaction construction, not swap completion. Signing, broadcast, gas, provider execution, and refunds remain outside this service's control.

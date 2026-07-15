@@ -4,9 +4,9 @@
 
 Build executable unsigned cross-chain swap transactions for agents. Free quotes, `$0.01 USDC` per successful build, and free tracking. Quotes include a transparent 10 bps service fee.
 
-Service URL: `https://x402swap.com`
+Service URL: `https://x402swaps.com`
 
-MCP endpoint: `https://x402swap.com/mcp`
+MCP endpoint: `https://x402swaps.com/mcp`
 
 ## Workflow
 
