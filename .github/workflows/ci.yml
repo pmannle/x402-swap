@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON contracts
+        run: jq empty spec/mcp-tools.json spec/x402.json
+      - name: Verify public pricing and workflow
+        run: |
+          jq -e '.resources.quote.price == "$0.00"' spec/x402.json
+          jq -e '.resources.build.price == "$0.01"' spec/x402.json
+          jq -e '.resources.build.includedServiceFeeBps == 10' spec/x402.json
+          jq -e '.resources.build.networks | length == 2' spec/x402.json
+          jq -e '[.tools[].name] == ["get_swap_quote", "build_swap_transaction", "track_swap", "list_supported_assets"]' spec/mcp-tools.json

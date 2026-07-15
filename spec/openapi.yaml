@@ -1,0 +1,375 @@
+openapi: 3.1.0
+info:
+  title: x402 Swap API
+  version: 1.0.0
+  description: Free quotes. One cent to build. 10 bps included when you swap.
+servers:
+  - url: https://x402swap.com
+paths:
+  /v1/quotes:
+    post:
+      operationId: getSwapQuote
+      summary: Get free all-in swap quotes
+      description: No x402 payment is required. Net output includes the 10 bps service fee.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+      responses:
+        '200':
+          description: Quote routes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteResponse'
+        '429':
+          $ref: '#/components/responses/Error'
+  /v1/swaps/build:
+    post:
+      operationId: buildSwapTransaction
+      summary: Build an unsigned swap transaction for $0.01 USDC
+      description: Pass a routeHandle from the free quote endpoint. x402 exact payment is verified before construction and settled only after construction succeeds.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BuildRequest'
+      responses:
+        '200':
+          description: Unsigned transaction, payment receipt, and tracking token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BuildResponse'
+        '402':
+          description: $0.01 USDC x402 exact payment required on Base or Solana
+        '400':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+        '410':
+          $ref: '#/components/responses/Error'
+  /v1/swaps/track:
+    post:
+      operationId: trackSwap
+      summary: Track a built swap for free
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackRequest'
+      responses:
+        '200':
+          description: Normalized swap state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+  /v1/assets:
+    get:
+      operationId: listSupportedAssets
+      summary: List supported assets for free
+      responses:
+        '200':
+          description: Supported asset list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+components:
+  responses:
+    Error:
+      description: Error response
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    QuoteRequest:
+      type: object
+      additionalProperties: false
+      required: [sellAsset, buyAsset, sellAmount]
+      properties:
+        sellAsset:
+          type: string
+          minLength: 3
+          maxLength: 180
+          example: BTC.BTC
+        buyAsset:
+          type: string
+          minLength: 3
+          maxLength: 180
+          example: ETH.ETH
+        sellAmount:
+          type: string
+          pattern: '^\d+(?:\.\d+)?$'
+          example: '0.01'
+        maximumSlippageBps:
+          type: integer
+          minimum: 1
+          maximum: 5000
+          default: 300
+        routePreference:
+          type: string
+          enum: [recommended, cheapest, fastest]
+          default: recommended
+        providerFilters:
+          type: object
+          additionalProperties: false
+          properties:
+            include:
+              type: array
+              maxItems: 20
+              items:
+                type: string
+                minLength: 1
+                maxLength: 64
+            exclude:
+              type: array
+              maxItems: 20
+              items:
+                type: string
+                minLength: 1
+                maxLength: 64
+        maxExecutionTimeSeconds:
+          type: integer
+          minimum: 1
+          maximum: 86400
+        sourceAddress:
+          type: string
+          minLength: 8
+          maxLength: 160
+        destinationAddress:
+          type: string
+          minLength: 8
+          maxLength: 160
+    QuoteResponse:
+      type: object
+      required: [quoteAccessFee, transactionConstructionFee, serviceFeeBps, serviceFeeIncluded, routes, providerErrors, expiresAt]
+      properties:
+        quoteAccessFee:
+          type: string
+          const: '0.00'
+        transactionConstructionFee:
+          type: string
+          const: 0.01 USDC
+        serviceFeeBps:
+          type: integer
+          const: 10
+        serviceFeeIncluded:
+          type: boolean
+          const: true
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteRoute'
+        providerErrors:
+          type: array
+          items: {}
+        expiresAt:
+          type: string
+          format: date-time
+    QuoteRoute:
+      type: object
+      required: [routeHandle, providers, sellAsset, buyAsset, sellAmount, quoteAccessFee, transactionConstructionFee, serviceFeeBps, serviceFeeIncluded, serviceFeeAmount, providerFees, networkFees, expectedOutput, minimumOutput, estimatedTimeSeconds, warnings, expiresAt, tags]
+      properties:
+        routeHandle:
+          type: string
+          pattern: '^rt_[A-Za-z0-9_-]{20,80}$'
+        providers:
+          type: array
+          items:
+            type: string
+        sellAsset:
+          type: string
+        buyAsset:
+          type: string
+        sellAmount:
+          type: string
+        quoteAccessFee:
+          type: string
+          const: '0.00'
+        transactionConstructionFee:
+          type: string
+          const: 0.01 USDC
+        serviceFeeBps:
+          type: integer
+          const: 10
+        serviceFeeIncluded:
+          type: boolean
+          const: true
+        serviceFeeAmount:
+          oneOf:
+            - $ref: '#/components/schemas/FeeAmount'
+            - type: 'null'
+        providerFees:
+          type: array
+          items:
+            $ref: '#/components/schemas/Fee'
+        networkFees:
+          type: array
+          items:
+            $ref: '#/components/schemas/Fee'
+        expectedOutput:
+          type: string
+        minimumOutput:
+          type: string
+        estimatedTimeSeconds:
+          type: [integer, 'null']
+        warnings:
+          type: array
+          items: {}
+        expiresAt:
+          type: string
+          format: date-time
+        tags:
+          type: array
+          items:
+            type: string
+    FeeAmount:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: string
+        asset:
+          type: string
+    Fee:
+      type: object
+      required: [type]
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        amount:
+          type: string
+        asset:
+          type: string
+    BuildRequest:
+      type: object
+      additionalProperties: false
+      required: [routeHandle, sourceAddress, destinationAddress]
+      properties:
+        routeHandle:
+          type: string
+          pattern: '^rt_[A-Za-z0-9_-]{20,80}$'
+        sourceAddress:
+          type: string
+          minLength: 8
+          maxLength: 160
+        destinationAddress:
+          type: string
+          minLength: 8
+          maxLength: 160
+        idempotencyKey:
+          description: Optional body copy; if present, it must match the Idempotency-Key header.
+          type: string
+          minLength: 8
+          maxLength: 128
+    BuildResponse:
+      type: object
+      required: [transaction, transactionConstructionFee, paymentReceipt, trackingToken, idempotentReplay]
+      properties:
+        transaction: {}
+        transactionConstructionFee:
+          type: string
+          const: 0.01 USDC
+        paymentReceipt:
+          $ref: '#/components/schemas/PaymentReceipt'
+        trackingToken:
+          type: string
+          pattern: '^trk_[A-Za-z0-9_-]{30,100}$'
+        idempotentReplay:
+          type: boolean
+    PaymentReceipt:
+      type: object
+      required: [success, transaction, network]
+      properties:
+        success:
+          type: boolean
+        transaction:
+          type: string
+        network:
+          type: string
+        payer:
+          type: string
+        amount:
+          type: string
+    TrackRequest:
+      type: object
+      additionalProperties: false
+      required: [trackingToken]
+      properties:
+        trackingToken:
+          type: string
+          pattern: '^trk_[A-Za-z0-9_-]{30,100}$'
+        transactionHash:
+          type: string
+          minLength: 20
+          maxLength: 180
+        chainId:
+          type: string
+          minLength: 1
+          maxLength: 80
+        depositAddress:
+          type: string
+          minLength: 8
+          maxLength: 180
+      oneOf:
+        - required: [transactionHash, chainId]
+          not:
+            required: [depositAddress]
+        - required: [depositAddress]
+          not:
+            anyOf:
+              - required: [transactionHash]
+              - required: [chainId]
+    TrackResponse:
+      type: object
+      required: [state, trackingExpiresAt, details]
+      properties:
+        state:
+          type: string
+          enum: [pending, inbound_confirming, swapping, outbound, completed, refunded, failed, unknown]
+        trackingExpiresAt:
+          type: string
+          format: date-time
+        details: {}
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, retryable, requestId]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            retryable:
+              type: boolean
+            requestId:
+              type: string
+              format: uuid

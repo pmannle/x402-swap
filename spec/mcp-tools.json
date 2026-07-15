@@ -1,0 +1,75 @@
+{
+  "server": {
+    "name": "x402-swap",
+    "version": "1.0.0",
+    "transport": "Streamable HTTP",
+    "url": "https://x402swap.com/mcp"
+  },
+  "tools": [
+    {
+      "name": "get_swap_quote",
+      "price": "$0.00",
+      "description": "Free. Get all-in swap quotes with opaque route handles. Net output includes the transparent 10 bps service fee; provider and network fees are itemized.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sellAsset", "buyAsset", "sellAmount"],
+        "properties": {
+          "sellAsset": { "type": "string", "minLength": 3, "maxLength": 180 },
+          "buyAsset": { "type": "string", "minLength": 3, "maxLength": 180 },
+          "sellAmount": { "type": "string", "pattern": "^\\d+(?:\\.\\d+)?$" },
+          "maximumSlippageBps": { "type": "integer", "minimum": 1, "maximum": 5000, "default": 300 },
+          "routePreference": { "type": "string", "enum": ["recommended", "cheapest", "fastest"], "default": "recommended" },
+          "providerFilters": {
+            "type": "object",
+            "properties": {
+              "include": { "type": "array", "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 64 } },
+              "exclude": { "type": "array", "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 64 } }
+            }
+          },
+          "maxExecutionTimeSeconds": { "type": "integer", "minimum": 1, "maximum": 86400 },
+          "sourceAddress": { "type": "string", "minLength": 8, "maxLength": 160 },
+          "destinationAddress": { "type": "string", "minLength": 8, "maxLength": 160 }
+        }
+      }
+    },
+    {
+      "name": "build_swap_transaction",
+      "price": "$0.01 USDC after successful construction",
+      "description": "Paid: $0.01 USDC on Base or Solana, charged only after successful construction. First call free get_swap_quote and pass its routeHandle. The selected quote includes a 10 bps service fee.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["routeHandle", "sourceAddress", "destinationAddress", "idempotencyKey"],
+        "properties": {
+          "routeHandle": { "type": "string", "pattern": "^rt_[A-Za-z0-9_-]{20,80}$" },
+          "sourceAddress": { "type": "string", "minLength": 8, "maxLength": 160 },
+          "destinationAddress": { "type": "string", "minLength": 8, "maxLength": 160 },
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 }
+        }
+      }
+    },
+    {
+      "name": "track_swap",
+      "price": "$0.00",
+      "description": "Free. Track a built swap for 30 days using its tracking token and first transaction hash or deposit address.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["trackingToken"],
+        "properties": {
+          "trackingToken": { "type": "string", "pattern": "^trk_[A-Za-z0-9_-]{30,100}$" },
+          "transactionHash": { "type": "string", "minLength": 20, "maxLength": 180 },
+          "chainId": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "depositAddress": { "type": "string", "minLength": 8, "maxLength": 180 }
+        }
+      }
+    },
+    {
+      "name": "list_supported_assets",
+      "price": "$0.00",
+      "description": "Free. List assets currently supported by the underlying swap router.",
+      "inputSchema": { "type": "object", "properties": {} }
+    }
+  ]
+}

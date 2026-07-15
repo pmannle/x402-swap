@@ -1,0 +1,29 @@
+node_modules/
+.wrangler/
+dist/
+coverage/
+.dev.vars
+.dev.vars.example
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+*.key
+*.pem
+
+# The public repository is intentionally limited to trust and integration
+# material. The hosted service implementation and operations remain private.
+src/
+test/
+migrations/
+package.json
+package-lock.json
+tsconfig.json
+vitest.config.ts
+wrangler.jsonc
+mission.md
+docs/mainnet-acceptance.md
+
+# Private research notes containing third-party, non-redistributable material.
+x402-notes.md

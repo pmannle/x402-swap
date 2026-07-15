@@ -1,0 +1,22 @@
+# x402 Swap
+
+> Free quotes. One cent to build. 10 bps included when you swap.
+
+x402 Swap returns executable unsigned cross-chain swap transactions. Quotes and tracking are free. Successful unsigned transaction construction costs $0.01 USDC through x402 exact payment on Base or Solana. Every quote's net output includes a transparent 10 bps service fee. Provider fees, slippage, and network gas are separate and itemized.
+
+## Agent workflow
+
+1. POST https://x402swap.com/v1/quotes for free, or call free MCP tool get_swap_quote.
+2. Select an opaque routeHandle from the all-in quote.
+3. POST https://x402swap.com/v1/swaps/build with Idempotency-Key, sourceAddress, destinationAddress, and routeHandle, or call build_swap_transaction. This step costs $0.01 only when construction succeeds.
+4. Review, sign, and broadcast the returned transaction outside this service.
+5. POST https://x402swap.com/v1/swaps/track with the returned trackingToken and first transaction hash or supported deposit address.
+
+## Interfaces
+
+- OpenAPI: https://x402swap.com/openapi.json
+- MCP Streamable HTTP: https://x402swap.com/mcp
+- x402 discovery: https://x402swap.com/.well-known/x402
+- Supported assets: https://x402swap.com/v1/assets
+
+The fixed fee purchases successful transaction construction, not swap completion. Signing, broadcast, gas, provider execution, and refunds remain outside this service's control.
