@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: Free quotes. One cent to build. 10 bps included when you swap.
 servers:
-  - url: https://x402swap.com
+  - url: https://x402swaps.com
 paths:
   /v1/quotes:
     post:

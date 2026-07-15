@@ -3,7 +3,7 @@
     "name": "x402-swap",
     "version": "1.0.0",
     "transport": "Streamable HTTP",
-    "url": "https://x402swap.com/mcp"
+    "url": "https://x402swaps.com/mcp"
   },
   "tools": [
     {
